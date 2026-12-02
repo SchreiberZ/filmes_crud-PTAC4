@@ -1,63 +1,40 @@
-import React, { useState, useEffect } from 'react'
-import { validarFilme } from '../utils/filmesUtils'
+import { useState } from 'react'
+import { validarFilme } from '../utils/filmeUtils.js'
 
-export function Formulario({ onSalvar, filmeEmEdicao, onCancelar }) {
-  const [titulo, setTitulo] = useState('')
-  const [genero, setGenero] = useState('')
-  const [ano, setAno] = useState('')
+export default function Formulario({ onSalvar }) {
+  const [form, setForm] = useState({ titulo: '', genero: '', ano: '' })
   const [erro, setErro] = useState('')
 
-  useEffect(() => {
-    if (filmeEmEdicao) {
-      setTitulo(filmeEmEdicao.titulo)
-      setGenero(filmeEmEdicao.genero)
-      setAno(filmeEmEdicao.ano)
-      setErro('')
-    } else {
-      limpar()
-    }
-  }, [filmeEmEdicao])
-
-  function limpar() {
-    setTitulo('')
-    setGenero('')
-    setAno('')
-    setErro('')
-  }
-
-  function handleSubmit(e) {
+  const handleSubmit = (e) => {
     e.preventDefault()
-
-    const dados = {
-      titulo,
-      genero,
-      ano: Number(ano)
+    try {
+      setErro('')
+      validarFilme(form)
+      onSalvar(form)
+      setForm({ titulo: '', genero: '', ano: '' })
+    } catch (err) {
+      setErro(err.message)
     }
-
-    const mensagemErro = validarFilme(dados)
-    if (mensagemErro) {
-      setErro(mensagemErro)
-      return
-    }
-
-    setErro('')
-    onSalvar(dados, limpar)
   }
 
   return (
-    <form className="formulario" onSubmit={handleSubmit}>
-      <h2>{filmeEmEdicao ? 'Editar Filme' : 'Novo Cadastro'}</h2>
+    <form onSubmit={handleSubmit} className="formulario">
+      <h2>Novo Cadastro</h2>
 
-      {erro && <div className="alerta" role="alert">{erro}</div>}
+      {erro && (
+        <div role="alert" className="error-banner">
+          {erro}
+        </div>
+      )}
 
       <div className="grupo">
         <label htmlFor="titulo">Título</label>
         <input
           id="titulo"
           type="text"
-          value={titulo}
-          onChange={(e) => setTitulo(e.target.value)}
           placeholder="Ex: Interestelar"
+          value={form.titulo}
+          onChange={(e) => setForm({ ...form, titulo: e.target.value })}
         />
       </div>
 
@@ -66,9 +43,9 @@ export function Formulario({ onSalvar, filmeEmEdicao, onCancelar }) {
         <input
           id="genero"
           type="text"
-          value={genero}
-          onChange={(e) => setGenero(e.target.value)}
           placeholder="Ex: Ficção Científica"
+          value={form.genero}
+          onChange={(e) => setForm({ ...form, genero: e.target.value })}
         />
       </div>
 
@@ -77,21 +54,16 @@ export function Formulario({ onSalvar, filmeEmEdicao, onCancelar }) {
         <input
           id="ano"
           type="number"
-          value={ano}
-          onChange={(e) => setAno(e.target.value)}
           placeholder="Ex: 2014"
+          value={form.ano}
+          onChange={(e) => setForm({ ...form, ano: e.target.value })}
         />
       </div>
 
       <div className="botoes">
         <button type="submit" className="btn-salvar">
-          {filmeEmEdicao ? 'Atualizar' : 'Cadastrar'}
+          Cadastrar
         </button>
-        {filmeEmEdicao && (
-          <button type="button" className="btn-cancelar" onClick={onCancelar}>
-            Cancelar
-          </button>
-        )}
       </div>
     </form>
   )

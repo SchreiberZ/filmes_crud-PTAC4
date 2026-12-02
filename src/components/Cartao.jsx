@@ -1,34 +1,30 @@
-import React from 'react'
+﻿import React from 'react'
 import { formatarAno } from '../utils/filmesUtils'
 
-export function Cartao({ filme, onEditar, onExcluir }) {
+export default function Cartao({ filme, onEditar, onExcluir }) {
+  if (!filme) return null
+
   return (
-    <article className="cartao-filme">
-      <div className="cartao-poster">
+    <div className="filme-card">
+      <div className="card-header">
+        <h3 className="card-title">{filme.titulo}</h3>
         <span className="badge-genero">{filme.genero}</span>
       </div>
-
-      <div className="cartao-corpo">
-        <h3 className="cartao-titulo">{filme.titulo}</h3>
-        <p className="cartao-ano">{formatarAno(filme.ano)}</p>
-      </div>
-
-      <div className="cartao-rodape">
-        <button
-          type="button"
-          className="btn-acao btn-editar"
-          onClick={() => onEditar(filme)}
-        >
-          Editar
-        </button>
-        <button
-          type="button"
-          className="btn-acao btn-excluir"
-          onClick={() => onExcluir(filme.id)}
-        >
-          Excluir
-        </button>
-      </div>
-    </article>
+      <p className="card-meta">{formatarAno(filme.ano)}</p>
+      {(onEditar || onExcluir) && (
+        <div className="card-actions">
+          {onEditar && (
+            <button onClick={() => onEditar(filme)} className="btn-secondary btn-sm">
+              Editar
+            </button>
+          )}
+          {onExcluir && (
+            <button onClick={() => onExcluir(filme.id)} className="btn-primary btn-sm">
+              Excluir
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   )
 }

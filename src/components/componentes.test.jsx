@@ -1,41 +1,21 @@
 import '@testing-library/jest-dom'
-import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { describe, it, expect, vi } from 'vitest'
-import { Cartao } from './Cartao'
-import { Formulario } from './Formulario'
+import Cartao from './Cartao.jsx'
+import Formulario from './Formulario.jsx'
 
 describe('Testes de Componentes com RTL', () => {
   it('1. Cartao exibe o título e gênero do filme na tela', () => {
-    const filmeTeste = {
-      id: 1,
-      titulo: 'Interestelar',
-      genero: 'Ficção Científica',
-      ano: 2014
-    }
+    const filme = { titulo: 'Matrix', genero: 'Ação', ano: 1999 }
+    render(<Cartao filme={filme} />)
 
-    render(
-      <Cartao
-        filme={filmeTeste}
-        onEditar={vi.fn()}
-        onExcluir={vi.fn()}
-      />
-    )
-
-    expect(screen.getByText('Interestelar')).toBeInTheDocument()
-    expect(screen.getByText('Ficção Científica')).toBeInTheDocument()
+    expect(screen.getByText('Matrix')).toBeInTheDocument()
+    expect(screen.getByText('Ação')).toBeInTheDocument()
   })
 
   it('2. Formulario exibe alerta de validação ao enviar campos vazios', () => {
     const salvarMock = vi.fn()
-
-    render(
-      <Formulario
-        onSalvar={salvarMock}
-        filmeEmEdicao={null}
-        onCancelar={vi.fn()}
-      />
-    )
+    render(<Formulario onSalvar={salvarMock} />)
 
     const botao = screen.getByRole('button', { name: /cadastrar/i })
     fireEvent.click(botao)
