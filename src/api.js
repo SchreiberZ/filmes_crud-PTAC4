@@ -1,49 +1,42 @@
-const BASE_URL = 'http://localhost:3000/api/v1/filmes'
+const API_URL = 'http://localhost:3000/api/v1/filmes'
 
 export const api = {
-  async listar(busca = '') {
-    const url = busca ? `${BASE_URL}?q=${encodeURIComponent(busca)}` : BASE_URL
+  listar: async (termo = '') => {
+    const url = termo ? `${API_URL}?q=${encodeURIComponent(termo)}` : API_URL
     const res = await fetch(url)
     if (!res.ok) throw new Error('Falha ao carregar a lista de filmes.')
-    return res.json()
+    const json = await res.json()
+    // Desembrulha o envelope { data: [...] } da API
+    return json.data || json
   },
 
-  async buscarPorId(id) {
-    const res = await fetch(`${BASE_URL}/${id}`)
-    if (!res.ok) throw new Error('Filme não encontrado.')
-    return res.json()
-  },
-
-  async criar(payload) {
-    const res = await fetch(BASE_URL, {
+  criar: async (filme) => {
+    const res = await fetch(API_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(filme)
     })
-    const data = await res.json()
-    if (!res.ok) {
-      throw new Error(data.message || 'Erro ao cadastrar filme.')
-    }
-    return data
+    if (!res.ok) throw new Error('Falha ao cadastrar o filme.')
+    const json = await res.json()
+    return json.data || json
   },
 
-  async atualizar(id, payload) {
-    const res = await fetch(`${BASE_URL}/${id}`, {
+  atualizar: async (id, filme) => {
+    const res = await fetch(`${API_URL}/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+      body: JSON.stringify(filme)
     })
-    const data = await res.json()
-    if (!res.ok) {
-      throw new Error(data.message || 'Erro ao atualizar filme.')
-    }
-    return data
+    if (!res.ok) throw new Error('Falha ao atualizar o filme.')
+    const json = await res.json()
+    return json.data || json
   },
 
-  async remover(id) {
-    const res = await fetch(`${BASE_URL}/${id}`, {
+  excluir: async (id) => {
+    const res = await fetch(`${API_URL}/${id}`, {
       method: 'DELETE'
     })
-    if (!res.ok) throw new Error('Erro ao excluir filme.')
+    if (!res.ok) throw new Error('Falha ao excluir o filme.')
+    return res.json()
   }
 }

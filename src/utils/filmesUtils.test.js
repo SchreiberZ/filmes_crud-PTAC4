@@ -1,30 +1,27 @@
 import { describe, it, expect } from 'vitest'
-import { validarFilme, filtrarFilmes } from './filmeUtils.js'
+import { formatarAno, filtrarFilmes, validarFilme } from './filmesUtils'
 
-describe('Utilidades de Filme (Vitest)', () => {
-  it('deve validar um filme correto sem lançar erro', () => {
-    const filmeValido = { titulo: 'Matrix', genero: 'Ação', ano: 1999 }
-    expect(validarFilme(filmeValido)).toBe(true)
+describe('Funções Puras - filmesUtils', () => {
+  it('deve formatar o ano corretamente', () => {
+    expect(formatarAno(1999)).toBe('Ano de Lançamento: 1999')
   })
 
-  it('deve lançar erro ao validar filme sem título (teste com toThrow)', () => {
-    const filmeInvalido = { titulo: '', genero: 'Ação', ano: 1999 }
-    expect(() => validarFilme(filmeInvalido)).toThrow('O título é obrigatório.')
+  it('deve lançar erro quando o ano for inválido (teste toThrow)', () => {
+    expect(() => formatarAno(1800)).toThrow('Ano inválido para lançamento de filme.')
   })
 
-  it('deve filtrar a lista por título ou gênero corretamente', () => {
+  it('deve filtrar a lista de filmes pelo termo de busca', () => {
     const lista = [
-      { titulo: 'Matrix', genero: 'Ação' },
-      { titulo: 'Alien', genero: 'Ficção' }
+      { titulo: 'Matrix', genero: 'Sci-Fi' },
+      { titulo: 'Gladiador', genero: 'Ação' }
     ]
-    const resultado = filtrarFilmes(lista, 'action')
-    expect(resultado).toHaveLength(0)
-    const buscaValida = filtrarFilmes(lista, 'matrix')
-    expect(buscaValida).toHaveLength(1)
+    const resultado = filtrarFilmes(lista, 'matrix')
+    expect(resultado).toHaveLength(1)
+    expect(resultado.titulo).toBe('Matrix')
   })
 
-  it('deve retornar todos os itens se a busca for vazia', () => {
-    const lista = [{ titulo: 'Matrix', genero: 'Ação' }]
-    expect(filtrarFilmes(lista, '')).toHaveLength(1)
+  it('deve validar se os campos do filme estão preenchidos', () => {
+    expect(validarFilme({ titulo: '', genero: 'Drama', ano: 2020 })).toBe('O título é obrigatório.')
+    expect(validarFilme({ titulo: 'Duna', genero: 'Sci-Fi', ano: 2021 })).toBeNull()
   })
 })

@@ -1,69 +1,85 @@
-import { useState } from 'react'
-import { validarFilme } from '../utils/filmeUtils.js'
+import React, { useState, useEffect } from 'react'
+import { validarFilme } from '../utils/filmesUtils'
 
-export default function Formulario({ onSalvar }) {
-  const [form, setForm] = useState({ titulo: '', genero: '', ano: '' })
+export default function Formulario({ onSalvar, filmeEditando, onCancelar }) {
+  const [titulo, setTitulo] = useState('')
+  const [genero, setGenero] = useState('')
+  const [ano, setAno] = useState('')
   const [erro, setErro] = useState('')
+
+  useEffect(() => {
+    if (filmeEditando) {
+      setTitulo(filmeEditando.titulo || '')
+      setGenero(filmeEditando.genero || '')
+      setAno(filmeEditando.ano || '')
+    } else {
+      setTitulo('')
+      setGenero('')
+      setAno('')
+    }
+    setErro('')
+  }, [filmeEditando])
 
   const handleSubmit = (e) => {
     e.preventDefault()
-    try {
-      setErro('')
-      validarFilme(form)
-      onSalvar(form)
-      setForm({ titulo: '', genero: '', ano: '' })
-    } catch (err) {
-      setErro(err.message)
+    const erroValidacao = validarFilme({ titulo, genero, ano })
+    if (erroValidacao) {
+      setErro(erroValidacao)
+      return
     }
+
+    onSalvar({ titulo: titulo.trim(), genero: genero.trim(), ano: Number(ano) })
+    setTitulo('')
+    setGenero('')
+    setAno('')
+    setErro('')
   }
 
   return (
-    <form onSubmit={handleSubmit} className="formulario">
-      <h2>Novo Cadastro</h2>
+    <form onSubmit={handleSubmit} className="formulario-filme">
+      <h2>{filmeEditando ? 'Editar Filme' : 'Adicionar Filme'}</h2>
+      {erro && <p role="alert" className="msg-erro">{erro}</p>}
 
-      {erro && (
-        <div role="alert" className="error-banner">
-          {erro}
-        </div>
-      )}
-
-      <div className="grupo">
+      <div className="campo">
         <label htmlFor="titulo">Título</label>
         <input
           id="titulo"
-          type="text"
-          placeholder="Ex: Interestelar"
-          value={form.titulo}
-          onChange={(e) => setForm({ ...form, titulo: e.target.value })}
+          value={titulo}
+          onChange={(e) => setTitulo(e.target.value)}
+          placeholder="Ex: Matrix"
         />
       </div>
 
-      <div className="grupo">
+      <div className="campo">
         <label htmlFor="genero">Gênero</label>
         <input
           id="genero"
-          type="text"
-          placeholder="Ex: Ficção Científica"
-          value={form.genero}
-          onChange={(e) => setForm({ ...form, genero: e.target.value })}
+          value={genero}
+          onChange={(e) => setGenero(e.target.value)}
+          placeholder="Ex: Sci-Fi"
         />
       </div>
 
-      <div className="grupo">
-        <label htmlFor="ano">Ano de Lançamento</label>
+      <div className="campo">
+        <label htmlFor="ano">Ano</label>
         <input
           id="ano"
           type="number"
-          placeholder="Ex: 2014"
-          value={form.ano}
-          onChange={(e) => setForm({ ...form, ano: e.target.value })}
+          value={ano}
+          onChange={(e) => setAno(e.target.value)}
+          placeholder="Ex: 1999"
         />
       </div>
 
-      <div className="botoes">
-        <button type="submit" className="btn-salvar">
-          Cadastrar
+      <div className="acoes">
+        <button type="submit" className="btn-primary">
+          {filmeEditando ? 'Atualizar' : 'Salvar'}
         </button>
+        {filmeEditando && (
+          <button type="button" onClick={onCancelar} className="btn-secondary">
+            Cancelar
+          </button>
+        )}
       </div>
     </form>
   )

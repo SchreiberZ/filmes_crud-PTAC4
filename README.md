@@ -1,23 +1,12 @@
-# PTAC4 — Catálogo de Filmes
+# PTAC4 - CineCatalog Front-end
 
-Aplicação desenvolvida em React + Vite para gerenciamento de um acervo pessoal de filmes, contendo listagem, cadastro, edição, remoção e filtragem local.
+Interface em React + Vite para catálogo de filmes consumindo a API Express PTAS3.
 
-## Opção de API Utilizada
-- **Opção B (Plano B):** Utilizou-se a API pública do **JSONPlaceholder** (recurso `/posts`), devido ao tempo hábil reduzido para finalização e sincronização da API própria do PTAS3.
-- **Persistência:** Feita via simulação no estado local do React (`useState`), com chamadas HTTP reais (`GET`, `POST`, `PUT`, `DELETE`) centralizadas no arquivo `src/api.js`.
+## Como Executar
+1. `npm install`
+2. `npm run dev`
+3. `npm test` (para suíte Vitest)
 
-### Mapeamento dos Campos
-| Campo no App | Campo no JSONPlaceholder | Descrição |
-| :--- | :--- | :--- |
-| `id` | `id` | Identificador do item |
-| `titulo` | `title` | Título da obra |
-| `genero` | `body` | Gênero do filme |
-| `ano` | gerado localmente | Ano de lançamento |
-
----
-
-## Como Rodar o Projeto
-
-1. Instalar dependências:
-   ```bash
-   npm install
+## Paradigmas NoSQL vs SQL
+* **MongoDB (NoSQL)**: Armazena em BSON/JSON dinâmicos com id `_id` de 24 caracteres hexadecimais (`ObjectId`).
+* **SQL**: Armazena em tabelas relacionais rígidas com chave primária inteira e sequencial.
